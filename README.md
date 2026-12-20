@@ -6,5 +6,5 @@ This repository is for GameLoop Control Center EXE releases only and does not co
 
 ## الروابط / Links
 
-- YouTube: https://youtube.com/@yahianadermahmoudtech?si=ag6sDUP4VaWWeWbE
-- Discord: https://discord.gg/4JhE6dDawh
+- YouTube: https://youtube.com/@yahianadermahmoudtech
+- Discord: https://discord.gg/N3UdcMkabB
