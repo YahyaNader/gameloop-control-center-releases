@@ -1,0 +1,37 @@
+name: Reassemble Setup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  reassemble:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Download parts, reassemble, verify and upload Setup
+        run: |
+          set -euo pipefail
+          mkdir -p parts
+          release_id=$(gh api "repos/$GH_REPO/releases?per_page=100" --jq '.[] | select(.draft == true and .tag_name == "v1.0.0-setup-draft") | .id')
+          echo "Draft release id: $release_id"
+          test -n "$release_id"
+          for name in chunk00 chunk01 chunk02 chunk03 part03; do
+            asset_id=$(gh api "repos/$GH_REPO/releases/$release_id/assets?per_page=100" --jq ".[] | select(.name == \"GameLoopControlCenter-Setup.$name\") | .id")
+            echo "$name asset id: $asset_id"
+            test -n "$asset_id"
+            gh api -H "Accept: application/octet-stream" "repos/$GH_REPO/releases/assets/$asset_id" > "parts/GameLoopControlCenter-Setup.$name"
+          done
+          ls -l parts
+          cat parts/GameLoopControlCenter-Setup.chunk00 parts/GameLoopControlCenter-Setup.chunk01 parts/GameLoopControlCenter-Setup.chunk02 parts/GameLoopControlCenter-Setup.chunk03 parts/GameLoopControlCenter-Setup.part03 > GameLoopControlCenter-Setup.exe
+          ls -l GameLoopControlCenter-Setup.exe
+          test "$(stat -c%s GameLoopControlCenter-Setup.exe)" = "44434852"
+          gh release download v1.0.0 --pattern 'GameLoopControlCenter-Setup.exe.sha256' --clobber
+          cat GameLoopControlCenter-Setup.exe.sha256
+          sha256sum -c GameLoopControlCenter-Setup.exe.sha256
+          gh release upload v1.0.0 GameLoopControlCenter-Setup.exe --clobber
+          echo "Setup uploaded to v1.0.0"
